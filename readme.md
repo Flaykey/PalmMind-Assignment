@@ -89,9 +89,9 @@ backend/
 │   │   ├── vector_store.py
 │   │   ├── rag.py
 │   │   └── memory.py
-│   ├── database/
-│   │   ├── connection.py
-│   │   └── models.py
+│   |
+│   ├── connection.py
+│   ├── models.py
 │   └── schemas/
 │       └── chat.py
 │

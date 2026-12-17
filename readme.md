@@ -89,11 +89,10 @@ backend/
 │   │   ├── vector_store.py
 │   │   ├── rag.py
 │   │   └── memory.py
-│   |
-│   ├── connection.py
-│   ├── models.py
-│   └── schemas/
-│       └── chat.py
+│   ├── schemas/
+│   |   └── chat.py
+│   ├── database.py
+│   └── models.py
 │
 ├── requirements.txt
 └── README.md

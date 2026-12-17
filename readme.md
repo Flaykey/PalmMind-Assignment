@@ -94,7 +94,6 @@ backend/
 │   ├── database.py
 │   └── models.py
 │
-├── requirements.txt
 └── README.md
 ```
 

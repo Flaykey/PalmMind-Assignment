@@ -15,4 +15,14 @@ class Document(Base):
     chunk_overlap = Column(Integer,nullable=False)
     chunking_strategy = Column(String,nullable=False)
     created_at = Column(DateTime(True),server_default=func.now())
-    staus = Column(String,default="Completed")
+    status = Column(String,default="Completed")
+
+class Bookings(Base):
+    __tablename__ = "bookings"
+    id = Column(Integer,primary_key=True,index=True)
+    session_id = Column(String,nullable=False,index=True)
+    name = Column(String,nullable=False)
+    email = Column(String,nullable=False)
+    date = Column(String,nullable=False) 
+    time = Column(String,nullable=False)
+

@@ -2,7 +2,7 @@ from fastapi import APIRouter , UploadFile , File, Form , Depends, HTTPException
 from sqlalchemy.orm import Session
 from services.document_preprocessor import extract_chunks, chunk_size , overlap
 from services.embedding import create_embeddings
-from services.vector_store import store_points , COLLECTION_NAME
+from services.vector_store import store_points
 from database import getdb
 from pathlib import Path
 from model import Document
@@ -19,7 +19,7 @@ async def upload_file(file : UploadFile = File(...) , strategy : str = Form(...)
     extension =  Path(file.filename).suffix.lower()
     texts = [chunk["text"] for chunk in chunks]
     embeddings = create_embeddings(texts=texts)
-    document_id = store_points(COLLECTION_NAME, chunks, embeddings, file.filename , strategy)
+    document_id = store_points(chunks, embeddings, file.filename , strategy)
     
     document = Document(
         document_id = document_id,

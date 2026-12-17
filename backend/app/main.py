@@ -9,5 +9,5 @@ app.include_router(upload.router)
 app.include_router(chat.router)
 
 @app.get("/")
-def home():
+def home() -> str:
     return "hello world"

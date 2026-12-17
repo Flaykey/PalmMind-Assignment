@@ -6,7 +6,10 @@ import pymupdf
 
 chunk_size = 400
 overlap = 80
-async def extract_chunks(file : UploadFile = File(...) , strategy : str = Form(...)):
+async def extract_chunks(file : UploadFile = File(...) , strategy : str = Form(...)) -> tuple[list , int]:
+    """
+    Chunking based on the given strategy and file type
+    """
     extension = Path(file.filename).suffix.lower()
     chunks = []
     if strategy == "fixed":

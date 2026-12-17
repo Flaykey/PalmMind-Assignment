@@ -38,7 +38,12 @@ def normalize(text: str) -> str:
     return " ".join(text.split())
 
 
-async def chat(session_id, message):
+async def chat(session_id:str, message:str) -> dict[str,str]:
+    """
+    Generates a response for a question asked by a user, 
+    if searched in the vector database , creates a prompt base on the 
+    quried chunks form vectored database and the question and request an api calll
+    """
     question = message
     history = await redis_client.lrange(f"chat:{session_id}", -10, -1)
     history = [json.loads(item) for item in history]
@@ -146,8 +151,8 @@ async def chat(session_id, message):
     return {"response": response.text}
 
 
-def _save_booking(db: Session, new_booking: Bookings):
-    """Synchronous DB write; run via asyncio.to_thread."""
+def save_booking(db: Session, new_booking: Bookings) -> None:
+    """Records the Booking info in the database"""
     try:
         db.add(new_booking)
         db.commit()
@@ -157,7 +162,10 @@ def _save_booking(db: Session, new_booking: Bookings):
         raise
 
 
-async def booking(session_id, message, db: Session):
+async def booking(session_id : str, message :str, db: Session) -> dict[str ,str]:
+    """
+    Handles booking acording to which stage the booking is in
+    """
     key = f"booking:{session_id}"
 
     booking_state = await redis_client.get(key)
@@ -195,7 +203,7 @@ async def booking(session_id, message, db: Session):
                 time=booking_state["time"],
             )
             try:
-                await asyncio.to_thread(_save_booking, db, new_booking)
+                await asyncio.to_thread(save_booking, db, new_booking)
             except IntegrityError:
                 booking_state["date"] = None
                 booking_state["time"] = None
@@ -225,7 +233,10 @@ async def booking(session_id, message, db: Session):
     return {"response": "Let's start over. Please share your name, email, date and time."}
 
 
-async def collect_booking_info(booking_state, message, session_id):
+async def collect_booking_info(booking_state: dict[str, str], message:str, session_id:str) -> tuple[dict[str,str | None] , str]:
+    """
+    Extracts the required Booking information from the user
+    """
     today = date.today().isoformat()
 
     prompt = f"""
@@ -334,7 +345,7 @@ async def collect_booking_info(booking_state, message, session_id):
     return booking_state, response
 
 
-async def save_chat_message(session_id, user_message, assistant_message):
+async def save_chat_message(session_id:str, user_message:str, assistant_message:str) ->None:
     key = f"chat:{session_id}"
 
     await redis_client.rpush(
@@ -347,7 +358,7 @@ async def save_chat_message(session_id, user_message, assistant_message):
     await redis_client.expire(key, 86400)
 
 
-async def detect_booking_intent(message):
+async def detect_booking_intent(message : str) -> str:
     prompt = f"""
     Classify the user's intent.
 
@@ -382,7 +393,7 @@ async def detect_booking_intent(message):
         return "rag"
 
 
-async def detect_off_topic(message):
+async def detect_off_topic(message : str) -> bool:
     """
     Used only while a booking is in progress. Returns True when the message
     is clearly a general question rather than booking details, so it can be
@@ -418,7 +429,12 @@ async def detect_off_topic(message):
         return False
 
 
-async def handle_message(session_id, message, db: Session):
+async def handle_message(session_id : str, message : str, db: Session) -> dict[str,str]:
+    """
+    This function is responsible for choosing between chat or booking endpoint.
+    according to the ongoing booking or the intent of the message we switch between 
+    chatting and booking an interview
+    """
     booking_key = f"booking:{session_id}"
 
     active_booking = await redis_client.exists(booking_key)
@@ -451,7 +467,7 @@ async def handle_message(session_id, message, db: Session):
     return result
 
 
-def is_valid_email(email):
+def is_valid_email(email:str) -> bool:
     if not isinstance(email, str):
         return False
 
@@ -459,7 +475,7 @@ def is_valid_email(email):
     return re.fullmatch(pattern, email) is not None
 
 
-def is_valid_date(date_string):
+def is_valid_date(date_string:str) -> bool:
     if not isinstance(date_string, str):
         return False
 
@@ -474,7 +490,7 @@ def is_valid_date(date_string):
         return False
 
 
-def is_valid_time(time_string):
+def is_valid_time(time_string:str) -> bool:
     if not isinstance(time_string, str):
         return False
 

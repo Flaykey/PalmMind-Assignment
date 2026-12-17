@@ -1,4 +1,5 @@
 from qdrant_client import QdrantClient , models
+import numpy as np
 from uuid import uuid4
 
 qdrant = QdrantClient(url="http://localhost:6333")
@@ -10,7 +11,10 @@ if not qdrant.collection_exists(COLLECTION_NAME):
                                  distance=models.Distance.COSINE
                              ))
 
-def store_points(collection_name: str , chunks , embeddings , file_name, strategy):
+def store_points(chunks : list[str], embeddings : np.ndarray , file_name : str, strategy : str) -> str:
+    """
+    Stores the given chunks and their respective embeddings in a vectored database(qdrant)
+    """
     points = []
     document_id = str(uuid4())
     for i , (chunk, embedding) in enumerate(zip(chunks,embeddings)):

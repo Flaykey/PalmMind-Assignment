@@ -2,7 +2,7 @@ from sqlalchemy import Column,String,Integer,DateTime
 from sqlalchemy.sql import func
 from database import Base
 
-
+#document table
 class Document(Base):
     __tablename__ = "documents"
 
@@ -17,6 +17,8 @@ class Document(Base):
     created_at = Column(DateTime(True),server_default=func.now())
     status = Column(String,default="Completed")
 
+
+#booking table
 class Bookings(Base):
     __tablename__ = "bookings"
     id = Column(Integer,primary_key=True,index=True)

@@ -93,7 +93,7 @@ backend/
 │   |   └── chat.py
 │   ├── database.py
 │   └── models.py
-│
+├──requirements.txt
 └── README.md
 ```
 

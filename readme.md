@@ -96,9 +96,6 @@ backend/
 ├──requirements.txt
 └── README.md
 ```
-
-*Adjust the structure above to match the actual project files.*
-
 ## Installation and Setup
 
 ### 1. Clone the repository
